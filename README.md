@@ -113,7 +113,7 @@ flowchart LR
 **Prerequisites:** Node.js `>= 18`, npm, and either a **MongoDB Atlas** URI, a **local MongoDB** server, or Docker. (An in-memory demo mode is also supported for quick evaluation.)
 
 ```bash
-git clone https://github.com/charan007-java/folio-books-mern.git
+git clone https://github.com/kmallika-BMC/folio-books-mern.git
 cd folio-books-mern
 
 # Install dependencies for both backend and frontend
