@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Folio Books — Technical Assessment Report</title>
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #e9ecea;
+        color: #162430;
+        font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        margin: 0 auto 12mm;
+        padding: 10.5mm 14mm 10.5mm;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+        box-shadow: 0 4px 24px rgba(22, 36, 48, 0.12);
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #ffffff;
+        }
+        .page {
+          margin: 0;
+          box-shadow: none;
+        }
+      }
+
+      .eyebrow {
+        font-size: 8.2pt;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #5b6b76;
+        margin-bottom: 3.5mm;
+      }
+
+      h1.title {
+        font-size: 23pt;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #12232e;
+        margin: 0 0 1.5mm;
+        line-height: 1.1;
+      }
+
+      .subtitle {
+        font-size: 10pt;
+        color: #51616c;
+        margin: 0 0 4.5mm;
+        padding-bottom: 3.5mm;
+        border-bottom: 1px solid #d7e1dc;
+      }
+
+      .meta-grid {
+        font-size: 9.2pt;
+        line-height: 1.55;
+        margin: 0 0 4mm;
+      }
+
+      .meta-grid strong {
+        color: #12232e;
+      }
+
+      a {
+        color: #154b35;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      a.underline {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      h2.section {
+        font-size: 12pt;
+        font-weight: 700;
+        color: #154b35;
+        margin: 4mm 0 2mm;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        font-size: 9pt;
+        line-height: 1.46;
+        color: #24333d;
+        margin: 0 0 2mm;
+      }
+
+      ul.compact {
+        margin: 0.5mm 0 1.5mm;
+        padding-left: 0;
+        list-style: none;
+      }
+
+      ul.compact li {
+        font-size: 8.8pt;
+        line-height: 1.48;
+        color: #24333d;
+        margin-bottom: 0.9mm;
+      }
+
+      .arch-wrap {
+        flex-shrink: 0;
+        margin: 2mm 0 2.5mm;
+        padding: 3.2mm;
+        border: 1px solid #d8e5de;
+        border-radius: 6px;
+        background: #f8fbf9;
+      }
+
+      .fig-caption {
+        flex-shrink: 0;
+        font-size: 7.8pt;
+        color: #5e6d77;
+        margin: 1.5mm 0 2.5mm;
+        font-style: italic;
+      }
+
+      .shot-frame {
+        flex-shrink: 0;
+        border: 1px solid #d7e1dc;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #f9faf9;
+        margin-top: 2mm;
+      }
+
+      .shot-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .shot-grid {
+        flex-shrink: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.5mm;
+        margin-top: 1.5mm;
+      }
+
+      .outcome {
+        font-size: 9pt;
+        font-weight: 600;
+        color: #154b35;
+        margin: 1mm 0 3mm;
+      }
+
+      .kpi-row {
+        flex-shrink: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3.5mm;
+        margin: 2mm 0 2.5mm;
+      }
+
+      .kpi-card {
+        background: #eff6f2;
+        border: 1px solid #d5e6dc;
+        border-radius: 7px;
+        padding: 3.2mm 4.5mm;
+      }
+
+      .kpi-num {
+        font-size: 18pt;
+        font-weight: 700;
+        color: #154b35;
+        line-height: 1.1;
+      }
+
+      .kpi-label {
+        font-size: 8.2pt;
+        color: #3d5248;
+        margin-top: 1mm;
+      }
+
+      table.clean {
+        flex-shrink: 0;
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.8mm 0 2.5mm;
+        font-size: 8.3pt;
+      }
+
+      table.clean th {
+        text-align: left;
+        background: #f3f7f5;
+        color: #154b35;
+        font-weight: 700;
+        padding: 1.8mm 2.4mm;
+        border-bottom: 1.5px solid #c9dcd1;
+      }
+
+      table.clean td {
+        padding: 1.7mm 2.4mm;
+        border-bottom: 1px solid #e5ece8;
+        color: #24333d;
+        vertical-align: top;
+      }
+
+      .callout {
+        background: #f9faf8;
+        border-left: 3px solid #154b35;
+        padding: 3mm 4mm;
+        border-radius: 0 5px 5px 0;
+        margin: 3mm 0;
+      }
+
+      .callout p {
+        margin: 0;
+        font-size: 8.9pt;
+      }
+
+      .footer {
+        margin-top: auto;
+        padding-top: 3mm;
+        border-top: 1px solid #d7e1dc;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8.2pt;
+        color: #5b6b76;
+      }
+
+      .code-inline {
+        font-family: Consolas, 'Cascadia Mono', monospace;
+        font-size: 8.4pt;
+        background: #f1f5f3;
+        padding: 0.4mm 1.3mm;
+        border-radius: 3px;
+        color: #154b35;
+      }
+
+      .links-col {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1mm;
+        margin-top: 2mm;
+        font-size: 8.6pt;
+      }
+
+      .badge-ok {
+        display: inline-block;
+        background: #dff2e7;
+        color: #114b2d;
+        font-weight: 700;
+        font-size: 7.5pt;
+        padding: 0.6mm 2mm;
+        border-radius: 99px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= PAGE 1 ================= -->
+    <section class="page">
+      <div class="eyebrow">Technical Assessment &nbsp;|&nbsp; Folio Books</div>
+      <h1 class="title">Folio Books</h1>
+      <div class="subtitle">Project overview and architecture &nbsp;|&nbsp; 20 December 2026</div>
+
+      <div class="meta-grid">
+        <div><strong>Submitted by:</strong> Khali Charan M</div>
+        <div><strong>Repository:</strong> <a href="https://github.com/kmallika-BMC/folio-books-mern">https://github.com/kmallika-BMC/folio-books-mern</a></div>
+        <div><strong>Live Demo:</strong> <a href="https://folio-books-mern-ed1i.onrender.com">https://folio-books-mern-ed1i.onrender.com</a></div>
+        <div><strong>API Health:</strong> <a href="https://folio-books-mern-ed1i.onrender.com/api/health">https://folio-books-mern-ed1i.onrender.com/api/health</a></div>
+        <div><strong>Submission commit:</strong> <span class="code-inline">7118594</span> (main)</div>
+      </div>
+
+      <h2 class="section">01 &nbsp;Problem and solution</h2>
+      <p>
+        The original starter project only supported basic unauthenticated CRUD operations with three book fields
+        (<span class="code-inline">title</span>, <span class="code-inline">author</span>,
+        <span class="code-inline">publishYear</span>), hardcoded database credentials, no input validation, and no
+        shopping workflow. <strong>Folio Books</strong> upgrades it into a secure, production-ready MERN e-commerce
+        bookstore featuring authentication, role-based access control (RBAC), search and filtering, reader reviews,
+        wishlist, cart, checkout, order cancellation, and an admin analytics dashboard.
+      </p>
+
+      <h2 class="section">02 &nbsp;Technology stack</h2>
+      <ul class="compact">
+        <li><strong>Frontend:</strong> React 18, Vite 6, React Router DOM 7, Tailwind CSS 3, Axios, Notistack, React Icons</li>
+        <li><strong>Backend:</strong> Node.js (ESM), Express.js 4, Mongoose 9, Zod 4, Helmet, CORS, Express Rate Limit, Morgan, Compression</li>
+        <li><strong>Database:</strong> MongoDB Atlas (<span class="code-inline">folio-bookstore</span> database) with optional in-memory mode for automated tests</li>
+        <li><strong>Authentication:</strong> JWT (<span class="code-inline">httpOnly</span> cookie + Bearer token header), bcryptjs (12 salt rounds), RBAC (<span class="code-inline">user</span> / <span class="code-inline">admin</span>)</li>
+        <li><strong>Deployment:</strong> Render (single-service Express + SPA hosting via <span class="code-inline">render.yaml</span>), Docker &amp; Docker Compose</li>
+        <li><strong>Testing &amp; tooling:</strong> Node.js test runner (<span class="code-inline">node:test</span>), Supertest, Postman collection, Git/GitHub</li>
+      </ul>
+
+      <h2 class="section">03 &nbsp;Application architecture</h2>
+      <div class="arch-wrap">
+        <svg viewBox="0 0 680 185" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Folio Books Architecture Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#154b35" />
+            </marker>
+          </defs>
+          <!-- Row 1 -->
+          <rect x="8" y="12" width="188" height="62" rx="8" fill="#ffffff" stroke="#bdd3c7" stroke-width="1.4" />
+          <text x="22" y="37" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#12232e">React 18 + Axios</text>
+          <text x="22" y="56" font-family="Segoe UI, Arial" font-size="10.5" fill="#51616c">Vite SPA · Tailwind CSS UI</text>
+
+          <line x1="196" y1="43" x2="236" y2="43" stroke="#154b35" stroke-width="1.8" marker-end="url(#arrow)" />
+
+          <rect x="244" y="12" width="194" height="62" rx="8" fill="#ffffff" stroke="#bdd3c7" stroke-width="1.4" />
+          <text x="258" y="37" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#12232e">Express REST API</text>
+          <text x="258" y="56" font-family="Segoe UI, Arial" font-size="10.5" fill="#51616c">Helmet · CORS · Rate Limit</text>
+
+          <line x1="438" y1="43" x2="478" y2="43" stroke="#154b35" stroke-width="1.8" marker-end="url(#arrow)" />
+
+          <rect x="486" y="12" width="186" height="62" rx="8" fill="#ffffff" stroke="#bdd3c7" stroke-width="1.4" />
+          <text x="500" y="37" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#12232e">Middleware &amp; Routes</text>
+          <text x="500" y="56" font-family="Segoe UI, Arial" font-size="10.5" fill="#51616c">JWT · RBAC · Zod Validation</text>
+
+          <!-- Connector down -->
+          <path d="M 579 74 L 579 96 L 341 96 L 341 110" fill="none" stroke="#154b35" stroke-width="1.8" marker-end="url(#arrow)" />
+          <path d="M 579 96 L 579 110" fill="none" stroke="#154b35" stroke-width="1.8" marker-end="url(#arrow)" />
+
+          <!-- Row 2 -->
+          <rect x="244" y="114" width="194" height="60" rx="8" fill="#eff6f2" stroke="#9fc3b0" stroke-width="1.4" />
+          <text x="258" y="139" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#113a2a">Mongoose 9 Models</text>
+          <text x="258" y="158" font-family="Segoe UI, Arial" font-size="10.5" fill="#2d5a46">MongoDB Atlas (folio-bookstore)</text>
+
+          <rect x="486" y="114" width="186" height="60" rx="8" fill="#eff6f2" stroke="#9fc3b0" stroke-width="1.4" />
+          <text x="500" y="139" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#113a2a">Central Error Layer</text>
+          <text x="500" y="158" font-family="Segoe UI, Arial" font-size="10.5" fill="#2d5a46">400 / 401 / 403 / 404 / 409 / 500</text>
+        </svg>
+      </div>
+      <p>
+        In production on Render, the single Express server delivers both the compiled React SPA
+        (<span class="code-inline">frontend/dist</span>) and the <span class="code-inline">/api/*</span> REST endpoints
+        over HTTPS. All protected routes verify JWT tokens and role permissions before executing database operations.
+      </p>
+
+      <h2 class="section">04 &nbsp;Data model</h2>
+      <p>
+        <strong>User:</strong> name, unique lowercase email, bcrypt password (<span class="code-inline">select: false</span>),
+        role (<span class="code-inline">user</span> / <span class="code-inline">admin</span>), wishlist references, phone and default address.<br />
+        <strong>Book:</strong> title, author, publishYear, unique sparse ISBN, genre, price, stock, pages, language,
+        publisher, coverImage/accentColor, description, featured flag, computed rating/numReviews, and text/compound indexes.<br />
+        <strong>Review:</strong> book and user references (unique pair index), rating (1–5), title, comment, and post-save/delete
+        hooks that recalculate the parent book's average rating.<br />
+        <strong>Order:</strong> unique orderNumber, user ref, snapshotted line items, shippingAddress, paymentMethod/Status,
+        server-computed subtotal/shipping/tax/total, and fulfillment status (<span class="code-inline">pending</span> to
+        <span class="code-inline">delivered</span> / <span class="code-inline">cancelled</span>).
+      </p>
+
+      <div class="footer">
+        <span>Khali Charan M &nbsp;|&nbsp; MERN full-stack application</span>
+        <span>1 / 4</span>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 2 ================= -->
+    <section class="page">
+      <div class="eyebrow">Technical Assessment &nbsp;|&nbsp; Folio Books</div>
+      <h1 class="title">Application workflow</h1>
+      <div class="subtitle">Features, live demonstration and local setup</div>
+
+      <h2 class="section">01 &nbsp;Core user journey</h2>
+      <p>
+        Customers browse Staff Picks, search by title/author/ISBN, filter by genre, in-stock status and min/max price,
+        toggle between Card and Table views, preview editions in a modal, read or post reviews, save books to their
+        wishlist (with one-click <strong>Move to Bag</strong>), place orders with server-verified pricing and atomic
+        stock updates, and cancel their own <span class="code-inline">pending</span> or
+        <span class="code-inline">processing</span> orders. Admins manage inventory, track revenue/genre/monthly sales
+        analytics, and update order statuses.
+      </p>
+
+      <div class="shot-frame" style="height: 44mm;">
+        <img src="screenshots/home-hero.jpg" alt="Folio Books Storefront Hero" style="width: 100%; height: 44mm; object-fit: cover; object-position: center 22%;" />
+      </div>
+      <div class="fig-caption">
+        Figure 1. Live Folio Books storefront hero, search bar, Staff Picks showcase and genre chips.
+      </div>
+
+      <div class="shot-grid">
+        <div>
+          <div class="shot-frame" style="height: 36mm;">
+            <img src="screenshots/home-cards.jpg" alt="Catalog Card Grid" style="width: 100%; height: 36mm; object-fit: cover; object-position: center 15%;" />
+          </div>
+          <div class="fig-caption">Figure 2. Hardcover jacket cards &amp; stock alerts.</div>
+        </div>
+        <div>
+          <div class="shot-frame" style="height: 36mm;">
+            <img src="screenshots/cart.jpg" alt="Shopping Bag and Summary" style="width: 100%; height: 36mm; object-fit: cover; object-position: center 15%;" />
+          </div>
+          <div class="fig-caption">Figure 3. Shopping bag &amp; free-shipping tracker.</div>
+        </div>
+      </div>
+
+      <h2 class="section">02 &nbsp;API groups</h2>
+      <ul class="compact">
+        <li><strong>Health:</strong> <span class="code-inline">GET /api/health</span> — reports server uptime and live MongoDB Atlas readiness (<span class="code-inline">200</span> / <span class="code-inline">503</span>).</li>
+        <li><strong>Authentication &amp; wishlist:</strong> register, login, logout, current user (<span class="code-inline">/me</span>), profile update, list/toggle (<span class="code-inline">$addToSet</span> / <span class="code-inline">$pull</span>) and <span class="code-inline">DELETE /api/auth/wishlist/:bookId</span>.</li>
+        <li><strong>Books &amp; reviews:</strong> Zod-validated search/filter/sort/pagination, genre counts, book details, admin CRUD, and authenticated review create/delete with automatic rating recalculation.</li>
+        <li><strong>Orders &amp; admin analytics:</strong> place order (atomic stock decrement + rollback), my orders, owner cancel, admin status workflow (auto-restock on cancel), and aggregation pipelines for <span class="code-inline">bestSellingBooks</span> and <span class="code-inline">monthlySales</span>.</li>
+      </ul>
+
+      <h2 class="section">03 &nbsp;Run locally or test live</h2>
+      <p>
+        Clone the public repository, install both packages with <span class="code-inline">npm run install:all</span>,
+        copy <span class="code-inline">backend/.env.example</span> to <span class="code-inline">backend/.env</span>
+        (set your MongoDB URI or <span class="code-inline">USE_IN_MEMORY_DB=true</span> for zero-setup demo mode),
+        then run <span class="code-inline">npm run build</span> and <span class="code-inline">npm start</span>.
+        Docker users can launch MongoDB + backend + frontend in one command via
+        <span class="code-inline">docker compose up --build -d</span>.
+      </p>
+      <p>
+        <strong>Live URL:</strong> <a href="https://folio-books-mern-ed1i.onrender.com">https://folio-books-mern-ed1i.onrender.com</a>
+        &nbsp;|&nbsp; <strong>Local:</strong> <span class="code-inline">http://localhost:5555</span>
+      </p>
+      <p style="font-size: 8.8pt; color: #3f505a;">
+        <strong>Demo accounts:</strong> Admin <span class="code-inline">admin@foliobooks.com</span> /
+        <span class="code-inline">Password123</span> &nbsp;·&nbsp; Customer
+        <span class="code-inline">reader@foliobooks.com</span> / <span class="code-inline">Password123</span>
+      </p>
+
+      <div class="links-col">
+        <a class="underline" href="https://github.com/kmallika-BMC/folio-books-mern#readme">Full setup instructions, API reference and screenshots on GitHub</a>
+      </div>
+
+      <div class="footer">
+        <span>Khali Charan M &nbsp;|&nbsp; MERN full-stack application</span>
+        <span>2 / 4</span>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 3 ================= -->
+    <section class="page">
+      <div class="eyebrow">Technical Assessment &nbsp;|&nbsp; Folio Books</div>
+      <h1 class="title">Engineering &amp; AI tool log</h1>
+      <div class="subtitle">Key upgrades, architectural decisions and transparent Code0 status</div>
+
+      <h2 class="section">01 &nbsp;Architecture upgrade &amp; security hardening</h2>
+      <p>
+        Refactored the minimal tutorial starter into a modular Express + Mongoose + React architecture. Removed
+        hardcoded database credentials in favor of validated environment variables (<span class="code-inline">env.js</span>),
+        added Helmet security headers, allowlisted CORS (including <span class="code-inline">RENDER_EXTERNAL_URL</span>),
+        API/auth rate limiting, bcryptjs hashing, JWT cookie + Bearer support, and a centralized error handler covering
+        <span class="code-inline">CastError</span>, <span class="code-inline">ValidationError</span>, duplicate key
+        <span class="code-inline">11000</span> and JWT errors.
+      </p>
+      <div class="outcome">Outcome: 0 production npm audit vulnerabilities after upgrading Mongoose 9, Zod 4 and React Router 7.</div>
+
+      <h2 class="section">02 &nbsp;Query validation &amp; atomic data integrity</h2>
+      <p>
+        Added strict Zod v4 validation for <span class="code-inline">GET /api/books</span> query parameters
+        (<span class="code-inline">minPrice &lt;= maxPrice</span>, allowed <span class="code-inline">sort</span> values,
+        bounded <span class="code-inline">page</span>/<span class="code-inline">limit</span>). Replaced read-modify-write
+        wishlist toggles with atomic <span class="code-inline">$addToSet</span> / <span class="code-inline">$pull</span>
+        plus a dedicated <span class="code-inline">DELETE</span> endpoint. Checkout decrements stock atomically with
+        compensating rollback on failure, and customer self-cancellation verifies ownership and cancellable status in
+        one query before restocking.
+      </p>
+      <div class="outcome">Outcome: invalid queries return HTTP 400; duplicate/shipped cancellations return HTTP 409.</div>
+
+      <h2 class="section">03 &nbsp;Admin analytics aggregation pipelines</h2>
+      <p>
+        Extended <span class="code-inline">GET /api/admin/dashboard</span> with two MongoDB aggregation pipelines
+        (both filtering out cancelled orders): <strong>bestSellingBooks</strong> (<span class="code-inline">$unwind</span>
+        items → <span class="code-inline">$group</span> units/revenue → <span class="code-inline">$sort</span> →
+        <span class="code-inline">$limit 5</span>) and <strong>monthlySales</strong> (grouping by year/month over the
+        last 6 active months), rendered as a responsive bar chart and leaderboard in <span class="code-inline">AdminDashboard.jsx</span>.
+      </p>
+      <div class="outcome">Outcome: verified live against real order records in automated integration tests.</div>
+
+      <h2 class="section">04 &nbsp;Cloud deployment &amp; Atlas integration</h2>
+      <p>
+        Configured single-service Render deployment via <span class="code-inline">render.yaml</span> (slimming backend
+        installs with <span class="code-inline">--omit=dev</span> while keeping Vite/Tailwind for frontend builds and
+        auto-generating <span class="code-inline">JWT_SECRET</span>). Seeded 18 books, 6 reviews, 2 sample orders and
+        2 demo accounts into MongoDB Atlas (<span class="code-inline">folio-bookstore</span>) and verified idempotency.
+      </p>
+      <div class="outcome">Outcome: live deployment returned HTTP 200 healthy, 18 Atlas books and admin login verified.</div>
+
+      <div class="callout">
+        <h2 class="section" style="margin: 0 0 1.5mm; font-size: 11pt;">Transparent Code0 (CodeZero) status</h2>
+        <p>
+          The <strong>CodeZero (Code0)</strong> VS Code extension is installed in the project workspace (screenshot
+          included in <span class="code-inline">docs/screenshots/code0-vscode.png</span>). Interactive sessions were
+          blocked by the extension's AI provider login prompt (<span class="code-inline">Not logged in · Please run /login</span>).
+          To preserve assessment integrity, <strong>no unexecuted Code0 work is attributed to Code0</strong> in this
+          report; the completed worksheet template is available at <span class="code-inline">docs/CODE0_LOG_TEMPLATE.md</span>
+          for recording genuine follow-up sessions.
+        </p>
+      </div>
+
+      <div class="links-col">
+        <a class="underline" href="https://github.com/kmallika-BMC/folio-books-mern/blob/main/docs/CODE0_LOG_TEMPLATE.md">Code0 activity log template (docs/CODE0_LOG_TEMPLATE.md)</a>
+        <a class="underline" href="https://github.com/kmallika-BMC/folio-books-mern/tree/main/docs/screenshots">Evidence &amp; application screenshots directory</a>
+      </div>
+
+      <div class="footer">
+        <span>Khali Charan M &nbsp;|&nbsp; MERN full-stack application</span>
+        <span>3 / 4</span>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 4 ================= -->
+    <section class="page">
+      <div class="eyebrow">Technical Assessment &nbsp;|&nbsp; Folio Books</div>
+      <h1 class="title">Testing and debugging</h1>
+      <div class="subtitle">Automated test results, production checks and known limitations</div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-num">19 / 19</div>
+          <div class="kpi-label">Automated tests passing</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">0</div>
+          <div class="kpi-label">Prod audit vulnerabilities</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">LIVE</div>
+          <div class="kpi-label">Atlas + Render verified</div>
+        </div>
+      </div>
+
+      <p>
+        Executed via <span class="code-inline">npm test</span> (<span class="code-inline">node:test</span> +
+        <span class="code-inline">supertest</span> against an isolated in-memory MongoDB instance) in <strong>5.96s</strong>
+        with zero warnings. A ready-to-import Postman collection is also included at
+        <span class="code-inline">docs/Folio-Books.postman_collection.json</span>.
+      </p>
+
+      <table class="clean">
+        <thead>
+          <tr>
+            <th>Test Suite</th>
+            <th>Count</th>
+            <th>Verified Scenarios</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Health &amp; Error Handling</strong></td>
+            <td>3</td>
+            <td><span class="code-inline">/api/health</span> 200 connected, unknown route 404, malformed ObjectId 400</td>
+            <td><span class="badge-ok">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>Authentication &amp; RBAC</strong></td>
+            <td>6</td>
+            <td>Register 201, duplicate email 409, wrong password 401, <span class="code-inline">/me</span>, customer 403 block, admin analytics (<span class="code-inline">bestSellingBooks</span>, <span class="code-inline">monthlySales</span>)</td>
+            <td><span class="badge-ok">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>Books, Search &amp; Wishlist</strong></td>
+            <td>8</td>
+            <td>Pagination, search, genre filter/sort, invalid query 400 (<span class="code-inline">minPrice &gt; maxPrice</span>, bad sort), empty search 200, CRUD + reviews rating calc, wishlist toggle &amp; DELETE without duplicates</td>
+            <td><span class="badge-ok">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>Orders &amp; Stock Integrity</strong></td>
+            <td>2</td>
+            <td>Server-side subtotal/tax/shipping, atomic stock decrement, admin cancel restock/refund, customer cancel while <span class="code-inline">processing</span>, 409 block on duplicate or <span class="code-inline">shipped</span> cancel</td>
+            <td><span class="badge-ok">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="section">01 &nbsp;Live deployment verification</h2>
+      <div class="shot-frame" style="height: 34mm;">
+        <img src="screenshots/mongodb-atlas.jpg" alt="MongoDB Atlas Cluster0 Active" style="width: 100%; height: 34mm; object-fit: cover; object-position: center 30%;" />
+      </div>
+      <div class="fig-caption">
+        Figure 4. MongoDB Atlas Cluster0 active overview hosting the <span class="code-inline">folio-bookstore</span> database.
+        Live probes on <span class="code-inline">folio-books-mern-ed1i.onrender.com</span> confirmed healthy DB connection, 18 seeded books, SPA HTML and admin JWT login.
+      </div>
+
+      <h2 class="section">02 &nbsp;Issues diagnosed &amp; resolved</h2>
+      <ul class="compact">
+        <li><strong>MongoDB Atlas IP rotation:</strong> Render and local startups failed with <span class="code-inline">MongooseServerSelectionError</span> until <span class="code-inline">0.0.0.0/0</span> was enabled in Atlas IP Access List.</li>
+        <li><strong>Mongoose 9 breaking changes:</strong> Removed legacy <span class="code-inline">next()</span> callback in async <span class="code-inline">pre('save')</span> hook (<span class="code-inline">User.js</span>) and replaced deprecated <span class="code-inline">new: true</span> with <span class="code-inline">returnDocument: 'after'</span>.</li>
+        <li><strong>Dependency security upgrades:</strong> Upgraded <span class="code-inline">mongoose@9</span>, <span class="code-inline">zod@4</span> and <span class="code-inline">react-router-dom@7</span> to reach <strong>0 production audit vulnerabilities</strong>.</li>
+        <li><strong>Cloud CORS &amp; seed safety:</strong> Added <span class="code-inline">RENDER_EXTERNAL_URL</span> to allowed origins and enforced explicit env passwords when seeding in production mode.</li>
+      </ul>
+
+      <h2 class="section">03 &nbsp;Known limitations and next steps</h2>
+      <p>
+        Payments are simulated (no Stripe/Razorpay gateway); book covers accept URLs with generated jacket fallbacks
+        rather than cloud file uploads; email verification/password reset and server-synced carts are not yet implemented;
+        frontend E2E tests (e.g., Playwright) remain future work. Rotating the Atlas database password is planned once
+        assessment grading completes.
+      </p>
+
+      <div class="links-col">
+        <a class="underline" href="https://github.com/kmallika-BMC/folio-books-mern/blob/main/backend/tests/api.test.js">Automated integration test suite (backend/tests/api.test.js)</a>
+        <a class="underline" href="https://github.com/kmallika-BMC/folio-books-mern/blob/main/docs/Folio-Books.postman_collection.json">Postman API collection (docs/Folio-Books.postman_collection.json)</a>
+      </div>
+
+      <div class="footer">
+        <span>Khali Charan M &nbsp;|&nbsp; MERN full-stack application</span>
+        <span>4 / 4</span>
+      </div>
+    </section>
+  </body>
+</html>
