@@ -1,5 +1,9 @@
 # Folio Books — Production MERN Stack Book Store
 
+**Live Demo:** https://folio-books-mern-ed1i.onrender.com *(free Render tier may take ~30–50s to wake on first request)*  
+**API Health:** https://folio-books-mern-ed1i.onrender.com/api/health  
+**GitHub Repository:** https://github.com/kmallika-BMC/folio-books-mern
+
 A full-stack, production-grade online bookstore built with **MongoDB, Express.js, React 18, and Node.js**, evolved from a basic 3-field CRUD tutorial project (`Book-Store-MERN-Stack-main.zip`) into a complete e-commerce and inventory management platform.
 
 ---
