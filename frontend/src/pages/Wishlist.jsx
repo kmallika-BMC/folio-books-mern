@@ -9,7 +9,7 @@ import BookCard from '../components/books/BookCard';
 import Spinner from '../components/common/Spinner';
 
 const Wishlist = () => {
-  const { toggleWishlist } = useAuth();
+  const { removeFromWishlist } = useAuth();
   const { addItem } = useCart();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -30,11 +30,27 @@ const Wishlist = () => {
     load();
   }, [enqueueSnackbar]);
 
-  const handleToggle = async (book) => {
+  const handleRemove = async (book) => {
     try {
-      await toggleWishlist(book._id);
+      await removeFromWishlist(book._id);
       setBooks((prev) => prev.filter((b) => b._id !== book._id));
       enqueueSnackbar('Removed from wishlist', { variant: 'success' });
+    } catch (err) {
+      enqueueSnackbar(getErrorMessage(err), { variant: 'error' });
+    }
+  };
+
+  const handleMoveToBag = async (book) => {
+    if (book.stock <= 0) {
+      enqueueSnackbar(`"${book.title}" is currently out of stock`, { variant: 'warning' });
+      return;
+    }
+    const added = addItem(book, 1);
+    if (!added) return;
+    try {
+      await removeFromWishlist(book._id);
+      setBooks((prev) => prev.filter((b) => b._id !== book._id));
+      enqueueSnackbar(`Moved "${book.title}" to your bag`, { variant: 'success' });
     } catch (err) {
       enqueueSnackbar(getErrorMessage(err), { variant: 'error' });
     }
@@ -45,7 +61,9 @@ const Wishlist = () => {
   return (
     <div className='mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8'>
       <h1 className='font-serif text-3xl font-bold text-ink-900'>Saved Wishlist</h1>
-      <p className='mt-1 text-sm text-ink-500'>Books you’ve bookmarked for later.</p>
+      <p className='mt-1 text-sm text-ink-500'>
+        Books you’ve bookmarked for later — move any edition straight to your bag.
+      </p>
 
       {books.length === 0 ? (
         <div className='card-surface mt-8 p-14 text-center'>
@@ -63,17 +81,28 @@ const Wishlist = () => {
       ) : (
         <div className='mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'>
           {books.map((book) => (
-            <BookCard
-              key={book._id}
-              book={book}
-              wishlisted
-              onToggleWishlist={handleToggle}
-              onAddToCart={(b) => {
-                if (addItem(b, 1)) {
-                  enqueueSnackbar(`Added "${b.title}" to your bag`, { variant: 'success' });
-                }
-              }}
-            />
+            <div key={book._id} className='flex flex-col gap-2'>
+              <div className='flex-1'>
+                <BookCard
+                  book={book}
+                  wishlisted
+                  onToggleWishlist={handleRemove}
+                  onAddToCart={(b) => {
+                    if (addItem(b, 1)) {
+                      enqueueSnackbar(`Added "${b.title}" to your bag`, { variant: 'success' });
+                    }
+                  }}
+                />
+              </div>
+              <button
+                type='button'
+                disabled={book.stock <= 0}
+                onClick={() => handleMoveToBag(book)}
+                className='btn-secondary !py-2 text-xs'
+              >
+                {book.stock <= 0 ? 'Out of stock' : 'Move to Bag'}
+              </button>
+            </div>
           ))}
         </div>
       )}

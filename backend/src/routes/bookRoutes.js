@@ -3,7 +3,12 @@ import { Book, BOOK_GENRES } from '../models/Book.js';
 import { Review } from '../models/Review.js';
 import { protect, restrictTo } from '../middleware/auth.js';
 import { validate, validateObjectId } from '../middleware/validate.js';
-import { bookCreateSchema, bookUpdateSchema, reviewCreateSchema } from '../validators/schemas.js';
+import {
+  bookCreateSchema,
+  bookUpdateSchema,
+  bookQuerySchema,
+  reviewCreateSchema,
+} from '../validators/schemas.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -39,9 +44,10 @@ router.get(
   })
 );
 
-// GET /api/books - search, filter, sort, paginate
+// GET /api/books - search, filter, sort, paginate (Zod-validated query params)
 router.get(
   '/',
+  validate(bookQuerySchema, 'query'),
   asyncHandler(async (req, res) => {
     const {
       q,
@@ -52,21 +58,20 @@ router.get(
       maxPrice,
       year,
       sort = 'newest',
-      page = '1',
-      limit = '12',
+      page = 1,
+      limit = 12,
     } = req.query;
 
     const filter = {};
 
-    if (q && String(q).trim()) {
-      const term = String(q).trim();
-      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (q) {
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(escaped, 'i');
       filter.$or = [{ title: regex }, { author: regex }, { genre: regex }, { isbn: regex }];
     }
 
     if (genre && genre !== 'all') {
-      filter.genre = String(genre);
+      filter.genre = genre;
     }
 
     if (featured === 'true') {
@@ -79,17 +84,16 @@ router.get(
 
     if (minPrice !== undefined || maxPrice !== undefined) {
       filter.price = {};
-      if (minPrice !== undefined && minPrice !== '') filter.price.$gte = Number(minPrice);
-      if (maxPrice !== undefined && maxPrice !== '') filter.price.$lte = Number(maxPrice);
-      if (Object.keys(filter.price).length === 0) delete filter.price;
+      if (minPrice !== undefined) filter.price.$gte = minPrice;
+      if (maxPrice !== undefined) filter.price.$lte = maxPrice;
     }
 
-    if (year !== undefined && year !== '') {
-      filter.publishYear = Number(year);
+    if (year !== undefined) {
+      filter.publishYear = year;
     }
 
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 12));
+    const pageNum = page;
+    const limitNum = limit;
     const skip = (pageNum - 1) * limitNum;
     const sortSpec = SORT_MAP[sort] || SORT_MAP.newest;
 

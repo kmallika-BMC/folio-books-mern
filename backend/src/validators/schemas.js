@@ -103,3 +103,41 @@ export const orderCreateSchema = z.object({
 export const orderStatusSchema = z.object({
   status: z.enum(['pending', 'processing', 'shipped', 'delivered', 'cancelled']),
 });
+
+export const BOOK_SORT_VALUES = [
+  'newest',
+  'oldest',
+  'price_asc',
+  'price_desc',
+  'rating',
+  'title',
+  'year_desc',
+  'year_asc',
+];
+
+export const bookQuerySchema = z
+  .object({
+    q: z.string().trim().max(120, 'Search query is too long').optional(),
+    genre: z.enum(['all', ...BOOK_GENRES]).optional(),
+    featured: z.enum(['true', 'false']).optional(),
+    inStock: z.enum(['true', 'false']).optional(),
+    minPrice: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().finite().min(0, 'minPrice cannot be negative').max(10000).optional()
+    ),
+    maxPrice: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().finite().min(0, 'maxPrice cannot be negative').max(10000).optional()
+    ),
+    year: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int('year must be a whole number').min(1000).max(currentYear + 2).optional()
+    ),
+    sort: z.enum(BOOK_SORT_VALUES).optional().default('newest'),
+    page: z.coerce.number().int().min(1, 'page must be >= 1').max(1000).optional().default(1),
+    limit: z.coerce.number().int().min(1, 'limit must be >= 1').max(100, 'limit cannot exceed 100').optional().default(12),
+  })
+  .refine(
+    (data) => data.minPrice === undefined || data.maxPrice === undefined || data.minPrice <= data.maxPrice,
+    { message: 'minPrice cannot be greater than maxPrice', path: ['minPrice'] }
+  );

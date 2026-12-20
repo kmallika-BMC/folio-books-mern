@@ -32,7 +32,7 @@ Folio Books addresses these gaps with a secure, modular MERN architecture featur
 - **User Accounts**: Registration, sign-in, JWT via `httpOnly` cookie and `Authorization: Bearer` header, saved wishlist, order history with **self-service cancellation** (while `pending` or `processing`), and profile/default address management.
 
 ### Admin Console
-- **KPI Analytics Dashboard**: Total revenue, average order value, active orders, catalog count, inventory valuation, low/out-of-stock alerts, top genre distribution, and recent orders.
+- **KPI Analytics Dashboard**: Total revenue, average order value, active orders, catalog count, inventory valuation, low/out-of-stock alerts, top genre distribution, **monthly sales revenue bar chart**, **best-selling books leaderboard** (MongoDB aggregation pipelines), and recent orders.
 - **Inventory Management**: Searchable book table, create/edit form with live cover preview, accent color swatches, ISBN, pricing, stock, featured flag, and delete with automatic review cleanup.
 - **Order Operations**: Status workflow (`pending` → `processing` → `shipped` → `delivered` / `cancelled`) with automatic stock restocking and refund status update on cancellation.
 
@@ -240,7 +240,8 @@ Base URL: `http://localhost:5555/api`
 | `GET` | `/auth/me` | User | Get authenticated user profile |
 | `PUT` | `/auth/profile` | User | Update name, phone, and default address |
 | `GET` | `/auth/wishlist` | User | Retrieve populated wishlist books |
-| `POST` | `/auth/wishlist/:bookId` | User | Toggle a book in the user's wishlist |
+| `POST` | `/auth/wishlist/:bookId` | User | Atomically toggle a book in wishlist (`$addToSet` / `$pull`) |
+| `DELETE` | `/auth/wishlist/:bookId` | User | Remove a specific book from wishlist |
 | `GET` | `/books` | Public | List books (`q`, `genre`, `featured`, `inStock`, `minPrice`, `maxPrice`, `year`, `sort`, `page`, `limit`) |
 | `GET` | `/books/genres` | Public | List genres with book counts |
 | `GET` | `/books/:id` | Public | Get book details and reader reviews |
@@ -255,7 +256,7 @@ Base URL: `http://localhost:5555/api`
 | `GET` | `/orders/:id` | Owner / Admin | Get single order details |
 | `GET` | `/orders` | Admin | List all orders (optional `?status=` filter) |
 | `PATCH` | `/orders/:id/status` | Admin | Update status (auto-restocks & refunds on `cancelled`) |
-| `GET` | `/admin/dashboard` | Admin | Aggregate revenue, order, stock, and genre KPIs |
+| `GET` | `/admin/dashboard` | Admin | Aggregate revenue, order, stock, genre, `bestSellingBooks`, and `monthlySales` KPIs |
 
 ---
 
@@ -267,10 +268,10 @@ Run with:
 npm test
 ```
 
-Latest verified run: **18/18 tests passing across 4 suites** (~7s, 0 warnings):
+Latest verified run: **19/19 tests passing across 4 suites** (~4.5s, 0 warnings):
 - **Health & Error Handling** (3 tests): `/api/health`, unknown route `404`, malformed ObjectId `400`
-- **Authentication & RBAC** (6 tests): Register `201`, duplicate email `409`, wrong password `401`, `/auth/me`, customer blocked from admin `403`, admin dashboard `200`
-- **Books CRUD, Search, Filter & Reviews** (7 tests): Pagination, search, genre filter & sort, RBAC `403`, validation `400`, full create → update → review rating calc → delete cycle, wishlist toggle
+- **Authentication & RBAC** (6 tests): Register `201`, duplicate email `409`, wrong password `401`, `/auth/me`, customer blocked from admin `403`, admin dashboard metrics + `bestSellingBooks` / `monthlySales` aggregations `200`
+- **Books CRUD, Search, Filter & Reviews** (8 tests): Pagination, search, genre filter & sort, invalid query param validation (`minPrice > maxPrice`, invalid `sort`) `400` + empty result `200`, RBAC `403`, validation `400`, full create → update → review rating calc → delete cycle, wishlist toggle & `DELETE` without duplicates
 - **Orders & Stock Integrity** (2 tests): Server-side subtotal/tax/shipping calculation, atomic stock decrement on checkout, admin cancel restock/refund, customer self-cancel while `processing`, and `409` block on duplicate cancel or `shipped` orders
 
 ### Postman API Testing

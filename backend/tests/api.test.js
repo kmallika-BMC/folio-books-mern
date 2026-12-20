@@ -104,12 +104,16 @@ describe('Authentication & RBAC', () => {
     assert.equal(res.status, 403);
   });
 
-  it('allows admin to fetch dashboard metrics', async () => {
+  it('allows admin to fetch dashboard metrics and analytics aggregations', async () => {
     const res = await request(app)
       .get('/api/admin/dashboard')
       .set('Authorization', `Bearer ${adminToken}`);
     assert.equal(res.status, 200);
     assert.ok(res.body.data.metrics.totalBooks >= 18);
+    assert.ok(Array.isArray(res.body.data.bestSellingBooks));
+    assert.ok(res.body.data.bestSellingBooks.length >= 1);
+    assert.ok(Array.isArray(res.body.data.monthlySales));
+    assert.ok(res.body.data.monthlySales.length >= 1);
   });
 });
 
@@ -192,16 +196,41 @@ describe('Books CRUD, Search, Filter & Reviews', () => {
     assert.equal(deleteRes.status, 200);
   });
 
-  it('toggles wishlist for authenticated user', async () => {
+  it('validates book query parameters with 400 and handles empty search results', async () => {
+    const badRange = await request(app).get('/api/books?minPrice=50&maxPrice=10');
+    assert.equal(badRange.status, 400);
+
+    const badSort = await request(app).get('/api/books?sort=invalid_sort');
+    assert.equal(badSort.status, 400);
+
+    const emptyRes = await request(app).get('/api/books?q=zzzznoexactbookmatch999');
+    assert.equal(emptyRes.status, 200);
+    assert.equal(emptyRes.body.data.length, 0);
+    assert.equal(emptyRes.body.total, 0);
+  });
+
+  it('toggles wishlist and removes book via DELETE without duplicates', async () => {
     const res1 = await request(app)
       .post(`/api/auth/wishlist/${seededBookId}`)
       .set('Authorization', `Bearer ${userToken}`);
     assert.equal(res1.status, 200);
-    const res2 = await request(app)
+
+    const delRes = await request(app)
+      .delete(`/api/auth/wishlist/${seededBookId}`)
+      .set('Authorization', `Bearer ${userToken}`);
+    assert.equal(delRes.status, 200);
+    assert.equal(
+      delRes.body.wishlist.some((id) => id === seededBookId),
+      false
+    );
+
+    const addBack = await request(app)
       .post(`/api/auth/wishlist/${seededBookId}`)
       .set('Authorization', `Bearer ${userToken}`);
-    assert.equal(res2.status, 200);
-    assert.notEqual(res1.body.wishlisted, res2.body.wishlisted);
+    assert.equal(addBack.status, 200);
+    assert.equal(addBack.body.wishlisted, true);
+    const occurrences = addBack.body.wishlist.filter((id) => id === seededBookId).length;
+    assert.equal(occurrences, 1);
   });
 });
 

@@ -64,6 +64,11 @@ export const AuthProvider = ({ children }) => {
     return data.wishlisted;
   };
 
+  const removeFromWishlist = async (bookId) => {
+    const { data } = await authApi.removeFromWishlist(bookId);
+    setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
+  };
+
   const isWishlisted = (bookId) => {
     if (!user?.wishlist) return false;
     return user.wishlist.some((entry) =>
@@ -83,6 +88,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         updateUser,
         toggleWishlist,
+        removeFromWishlist,
         isWishlisted,
         refreshUser: loadUser,
       }}

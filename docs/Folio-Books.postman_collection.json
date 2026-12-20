@@ -140,6 +140,14 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
             "url": "{{baseUrl}}/api/auth/wishlist/{{bookId}}"
           }
+        },
+        {
+          "name": "DELETE Remove Book from Wishlist",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/api/auth/wishlist/{{bookId}}"
+          }
         }
       ]
     },

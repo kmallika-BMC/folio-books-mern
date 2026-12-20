@@ -133,21 +133,39 @@ router.post(
       throw new AppError('Book not found.', 404);
     }
 
-    const user = await User.findById(req.user._id);
-    const exists = user.wishlist.some((id) => id.toString() === bookId);
+    const alreadySaved = req.user.wishlist.some((id) => id.toString() === bookId);
+    // Atomic update prevents duplicate wishlist entries under concurrent requests
+    const update = alreadySaved
+      ? { $pull: { wishlist: book._id } }
+      : { $addToSet: { wishlist: book._id } };
 
-    if (exists) {
-      user.wishlist = user.wishlist.filter((id) => id.toString() !== bookId);
-    } else {
-      user.wishlist.push(bookId);
-    }
-
-    await user.save();
+    const updated = await User.findByIdAndUpdate(req.user._id, update, {
+      returnDocument: 'after',
+    }).select('wishlist');
 
     res.json({
       success: true,
-      wishlisted: !exists,
-      wishlist: user.wishlist,
+      wishlisted: !alreadySaved,
+      wishlist: updated.wishlist,
+    });
+  })
+);
+
+router.delete(
+  '/wishlist/:bookId',
+  protect,
+  validateObjectId('bookId'),
+  asyncHandler(async (req, res) => {
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      { $pull: { wishlist: req.params.bookId } },
+      { returnDocument: 'after' }
+    ).select('wishlist');
+
+    res.json({
+      success: true,
+      message: 'Removed from wishlist.',
+      wishlist: updated.wishlist,
     });
   })
 );

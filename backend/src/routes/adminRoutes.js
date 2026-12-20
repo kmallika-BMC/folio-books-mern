@@ -21,6 +21,8 @@ router.get(
       orderStats,
       revenueStats,
       genreDistribution,
+      bestSellingBooks,
+      monthlySales,
       recentOrders,
       inventoryValueAgg,
     ] = await Promise.all([
@@ -44,6 +46,57 @@ router.get(
         { $group: { _id: '$genre', count: { $sum: 1 }, stock: { $sum: '$stock' } } },
         { $sort: { count: -1 } },
         { $limit: 6 },
+      ]),
+      // Top-selling books across non-cancelled orders
+      Order.aggregate([
+        { $match: { status: { $ne: 'cancelled' } } },
+        { $unwind: '$items' },
+        {
+          $group: {
+            _id: '$items.book',
+            title: { $first: '$items.title' },
+            author: { $first: '$items.author' },
+            unitsSold: { $sum: '$items.quantity' },
+            revenue: { $sum: { $multiply: ['$items.price', '$items.quantity'] } },
+          },
+        },
+        { $sort: { unitsSold: -1, revenue: -1 } },
+        { $limit: 5 },
+        {
+          $project: {
+            _id: 1,
+            title: 1,
+            author: 1,
+            unitsSold: 1,
+            revenue: { $round: ['$revenue', 2] },
+          },
+        },
+      ]),
+      // Monthly sales trend across non-cancelled orders (last 6 active months)
+      Order.aggregate([
+        { $match: { status: { $ne: 'cancelled' } } },
+        {
+          $group: {
+            _id: {
+              year: { $year: '$createdAt' },
+              month: { $month: '$createdAt' },
+            },
+            orders: { $sum: 1 },
+            revenue: { $sum: '$total' },
+          },
+        },
+        { $sort: { '_id.year': -1, '_id.month': -1 } },
+        { $limit: 6 },
+        { $sort: { '_id.year': 1, '_id.month': 1 } },
+        {
+          $project: {
+            _id: 0,
+            year: '$_id.year',
+            month: '$_id.month',
+            orders: 1,
+            revenue: { $round: ['$revenue', 2] },
+          },
+        },
       ]),
       Order.find()
         .populate('user', 'name email')
@@ -76,6 +129,8 @@ router.get(
         },
         ordersByStatus,
         genreDistribution,
+        bestSellingBooks,
+        monthlySales,
         recentOrders,
       },
     });

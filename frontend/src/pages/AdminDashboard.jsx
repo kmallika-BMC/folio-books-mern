@@ -276,6 +276,94 @@ const AdminDashboard = () => {
               </div>
             </div>
           </div>
+
+          {/* Monthly Sales & Best-Selling Books */}
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
+            {/* Monthly Sales Chart */}
+            <div className='card-surface p-6'>
+              <h2 className='font-serif text-xl font-semibold text-ink-900'>Monthly Sales</h2>
+              <p className='mt-0.5 text-xs text-ink-500'>
+                Revenue trend from non-cancelled orders (MongoDB aggregation)
+              </p>
+              {(dashboard?.monthlySales || []).length === 0 ? (
+                <p className='py-10 text-center text-sm text-ink-500'>No sales data yet.</p>
+              ) : (
+                (() => {
+                  const MONTH_NAMES = [
+                    '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+                  ];
+                  const sales = dashboard.monthlySales;
+                  const maxRev = Math.max(1, ...sales.map((m) => m.revenue));
+                  return (
+                    <div className='mt-6 flex h-48 items-end gap-4 border-b border-paper-200 pb-2'>
+                      {sales.map((m) => {
+                        const heightPct = Math.max(8, Math.round((m.revenue / maxRev) * 100));
+                        return (
+                          <div
+                            key={`${m.year}-${m.month}`}
+                            className='flex flex-1 flex-col items-center justify-end gap-1.5 h-full'
+                          >
+                            <span className='text-[11px] font-semibold text-ink-800'>
+                              {formatCurrency(m.revenue)}
+                            </span>
+                            <div
+                              className='w-full max-w-[56px] rounded-t-lg bg-forest-700 transition-all duration-500 hover:bg-forest-600'
+                              style={{ height: `${heightPct}%` }}
+                              title={`${m.orders} order(s) · ${formatCurrency(m.revenue)}`}
+                            />
+                            <span className='text-[11px] font-medium text-ink-500'>
+                              {MONTH_NAMES[m.month]} {String(m.year).slice(-2)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()
+              )}
+            </div>
+
+            {/* Best-Selling Books */}
+            <div className='card-surface p-6'>
+              <h2 className='font-serif text-xl font-semibold text-ink-900'>Best-Selling Books</h2>
+              <p className='mt-0.5 text-xs text-ink-500'>
+                Ranked by units sold across non-cancelled orders
+              </p>
+              {(dashboard?.bestSellingBooks || []).length === 0 ? (
+                <p className='py-10 text-center text-sm text-ink-500'>No sales recorded yet.</p>
+              ) : (
+                <div className='mt-4 divide-y divide-paper-200'>
+                  {dashboard.bestSellingBooks.map((item, idx) => (
+                    <div key={item._id} className='flex items-center justify-between gap-4 py-3'>
+                      <div className='flex min-w-0 items-center gap-3'>
+                        <span className='flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest-50 text-xs font-bold text-forest-800'>
+                          {idx + 1}
+                        </span>
+                        <div className='min-w-0'>
+                          <Link
+                            to={`/books/${item._id}`}
+                            className='block truncate font-serif text-sm font-semibold text-ink-900 hover:text-forest-700'
+                          >
+                            {item.title}
+                          </Link>
+                          <p className='truncate text-xs text-ink-500'>{item.author}</p>
+                        </div>
+                      </div>
+                      <div className='shrink-0 text-right'>
+                        <p className='text-sm font-semibold text-ink-900'>
+                          {formatCurrency(item.revenue)}
+                        </p>
+                        <p className='text-xs text-ink-500'>
+                          {item.unitsSold} unit{item.unitsSold === 1 ? '' : 's'} sold
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

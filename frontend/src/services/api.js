@@ -61,6 +61,7 @@ export const authApi = {
   updateProfile: (data) => api.put('/auth/profile', data),
   wishlist: () => api.get('/auth/wishlist'),
   toggleWishlist: (bookId) => api.post(`/auth/wishlist/${bookId}`),
+  removeFromWishlist: (bookId) => api.delete(`/auth/wishlist/${bookId}`),
 };
 
 export const ordersApi = {
